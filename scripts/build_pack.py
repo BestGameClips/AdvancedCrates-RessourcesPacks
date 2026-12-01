@@ -84,7 +84,7 @@ def ui_png(name,kind):
  for_unused=0
 for name,kind in [('frame','frame'),('header','header'),('back','back'),('keys','key'),('reward','gem')]:
  ui_png(name,kind)
- write(ns/'models'/'item'/f'ui_{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'advancedcrates:ui/{name}'}})
+ write(ns/'models'/'item'/f'ui_{name}.json',{'textures':{'tile':f'advancedcrates:ui/{name}','particle':f'advancedcrates:ui/{name}'},'elements':[elem([0,0,7.9],[16,16,8.1],'tile')],'display':{'gui':{'rotation':[0,0,0],'scale':[1,1,1]}}})
  write(ns/'items'/f'ui_{name}.json',{'model':{'type':'minecraft:model','model':f'advancedcrates:item/ui_{name}'}})
 write(ns/'font'/'hysteria.json',{'providers':[{'type':'bitmap','file':'advancedcrates:ui/header.png','ascent':8,'height':10,'chars':['\ue100']}]})
 # Original synthetic chimes, encoded as Ogg Vorbis by ffmpeg on CI.
