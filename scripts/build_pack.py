@@ -44,6 +44,57 @@ for name,base,metal,gem in [('common',(111,67,35),(130,125,112),(99,190,115)),('
  key=[elem([7,1,7],[9,10,9],'metal'),elem([4,10,6],[12,12,10],'metal'),elem([4,12,6],[6,15,10],'metal'),elem([10,12,6],[12,15,10],'metal'),elem([4,15,6],[12,16,10],'metal'),elem([9,2,7],[12,4,9],'metal'),elem([9,5,7],[11,7,9],'metal'),elem([7,12,7],[9,14,9],'gem')]
  model('key_'+name,tex,key)
  model('tag_'+name,tex,[elem([1,5,7],[15,11,9],'metal'),elem([2,6,6.8],[14,10,7],'gem')])
+# Original Hysteria UI tiles, 32x32 transparent pixel art.
+def ui_png(name,kind):
+ p=ns/'textures'/'ui'/f'{name}.png';p.parent.mkdir(parents=True,exist_ok=True)
+ raw=bytearray()
+ for y in range(32):
+  raw.append(0)
+  for x in range(32):
+   edge=min(x,y,31-x,31-y); gold=(188,137,62,255); dark=(38,25,24,255); light=(244,202,111,255)
+   c=(0,0,0,0)
+   if kind=='frame':
+    c=gold if edge in (1,3) else dark if edge>0 else c
+    if edge>4:c=(53+(x+y)%5,34,29,255)
+    if min(abs(x-4),abs(x-27))+min(abs(y-4),abs(y-27))<4:c=light
+   elif kind=='header':
+    if 7<=y<=24 and 1<=x<=30:c=gold if y in (7,24) or x in (1,30) else dark
+    if abs(x-16)+abs(y-15)<6:c=light
+   elif kind=='back':
+    if 5<=x<=25 and 13<=y<=18 or 4<=x<=15 and abs(y-15)<=x-4:c=light
+   elif kind=='key':
+    if 5<=x<=15 and 4<=y<=14 and min(x-5,15-x,y-4,14-y)<=2 or 13<=x<=17 and 12<=y<=27 or 17<=x<=23 and y in range(22,27):c=gold
+   else:
+    if abs(x-16)+abs(y-16)<=11:c=light if abs(x-16)+abs(y-16)>=9 else gold
+   raw.extend(c)
+ def chunk(t,d):return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+ p.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',32,32,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
+ for_unused=0
+for name,kind in [('frame','frame'),('header','header'),('back','back'),('keys','key'),('reward','gem')]:
+ ui_png(name,kind)
+ write(ns/'models'/'item'/f'ui_{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'advancedcrates:ui/{name}'}})
+ write(ns/'items'/f'ui_{name}.json',{'model':{'type':'minecraft:model','model':f'advancedcrates:item/ui_{name}'}})
+write(ns/'font'/'hysteria.json',{'providers':[{'type':'bitmap','file':'advancedcrates:ui/header.png','ascent':8,'height':10,'chars':['\ue100']}]})
+# Original synthetic chimes, encoded as Ogg Vorbis by ffmpeg on CI.
+import math, wave, subprocess, shutil
+sounds=ns/'sounds';sounds.mkdir(exist_ok=True)
+events={}
+for name,notes in [('open',[196,294,392]),('rise',[392,494,587,784]),('reveal',[523,659,784,1047]),('close',[196,147]),('menu',[660,880])]:
+ wav=sounds/f'{name}.wav';rate=22050;length=.85 if name!='menu' else .22
+ with wave.open(str(wav),'wb') as w:
+  w.setparams((1,2,rate,0,'NONE','not compressed'))
+  samples=[]
+  for i in range(int(rate*length)):
+   t=i/rate;v=0
+   for j,n in enumerate(notes):
+    a=t-j*length/(len(notes)+1)
+    if a>=0:v+=math.sin(2*math.pi*n*a)*math.exp(-7*a)*min(1,a*100)
+   samples.append(struct.pack('<h',int(max(-1,min(1,v*.18))*32767)))
+  w.writeframes(b''.join(samples))
+ subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(wav),'-c:a','libvorbis',str(sounds/f'{name}.ogg')],check=True)
+ wav.unlink()
+ events[name]={'sounds':[{'name':f'advancedcrates:{name}','stream':False}]}
+write(ns/'sounds.json',events)
 out=root/'dist';out.mkdir(exist_ok=True); z=out/'ResourcePack.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
  for p in sorted(pack.rglob('*')):
