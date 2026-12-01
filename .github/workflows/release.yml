@@ -29,6 +29,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v0.4.0 >/dev/null 2>&1; then
-            gh release create v0.4.0 dist/* --target "$GITHUB_SHA" --title "Medieval pack v0.4.0" --notes "Hysteria medieval UI icons, articulated crates, rarity badges and original sound effects. Minecraft 26.2."
+          if ! gh release view v0.5.0 >/dev/null 2>&1; then
+            gh release create v0.5.0 dist/* --target "$GITHUB_SHA" --title "Medieval pack v0.5.0" --notes "Hysteria medieval UI icons, articulated crates, rarity badges and original sound effects. Minecraft 26.2."
           fi
