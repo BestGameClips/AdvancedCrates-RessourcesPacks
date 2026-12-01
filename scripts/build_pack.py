@@ -17,16 +17,7 @@ def png(p,base,metal,kind):
  p.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',32,32,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
 def elem(a,b,t):
  return {'from':a,'to':b,'faces':{f:{'texture':'#'+t,'uv':[0,0,16,16]} for f in ['north','south','east','west','up','down']}}
-def model(name,tex,parts)
- # Separate body and lid. Lid coordinates are relative to the rear hinge at (8,9,14).
- body=[elem([1,0,2],[15,9,14],'wood')]
- for x in [1,12]:
-  body.extend([elem([x,0,1.5],[x+3,9,2.2],'metal'),elem([x,0,13.8],[x+3,9,14.5],'metal')])
- body.extend([elem([.7,0,1.7],[15.3,1,14.3],'metal'),elem([.7,8,1.7],[15.3,9,14.3],'metal'),elem([6,5,.5],[10,9,2],'metal')])
- lid=[elem([1,9,2],[15,12,14],'wood'),elem([2,12,3],[14,14,13],'wood'),elem([6,12.5,6],[10,15,10],'gem')]
- for x in [1,12]:lid.append(elem([x,12,2],[x+3,14.4,14],'metal'))
- model(name+'_body',tex,body)
- model(name+'_lid',tex,lid):
+def model(name,tex,parts):
  write(ns/'models'/'item'/f'{name}.json',{'textures':tex,'elements':parts,'display':{'gui':{'rotation':[25,40,0],'scale':[0.85]*3},'ground':{'scale':[0.5]*3},'thirdperson_righthand':{'scale':[0.4]*3},'firstperson_righthand':{'scale':[0.5]*3}}})
  write(ns/'items'/f'{name}.json',{'model':{'type':'minecraft:model','model':f'advancedcrates:item/{name}'}})
 for name,base,metal,gem in [('common',(111,67,35),(130,125,112),(99,190,115)),('rare',(35,59,91),(174,184,193),(48,172,244)),('epic',(75,39,89),(170,120,190),(201,72,255)),('legendary',(101,43,32),(225,170,55),(255,211,61))]:
@@ -41,6 +32,15 @@ for name,base,metal,gem in [('common',(111,67,35),(130,125,112),(99,190,115)),('
   parts.append(elem([.7,y,1.7],[15.3,y+1,14.3],'metal'))
  parts.extend([elem([6,5,0.5],[10,10,2],'metal'),elem([7,6,0],[9,8,1],'gem'),elem([6,12.5,6],[10,15,10],'gem')])
  model(name,tex,parts)
+ # Separate body and lid. Lid coordinates are relative to the rear hinge at (8,9,14).
+ body=[elem([1,0,2],[15,9,14],'wood')]
+ for x in [1,12]:
+  body.extend([elem([x,0,1.5],[x+3,9,2.2],'metal'),elem([x,0,13.8],[x+3,9,14.5],'metal')])
+ body.extend([elem([.7,0,1.7],[15.3,1,14.3],'metal'),elem([.7,8,1.7],[15.3,9,14.3],'metal'),elem([6,5,.5],[10,9,2],'metal')])
+ lid=[elem([1,9,2],[15,12,14],'wood'),elem([2,12,3],[14,14,13],'wood'),elem([6,12.5,6],[10,15,10],'gem')]
+ for x in [1,12]:lid.append(elem([x,12,2],[x+3,14.4,14],'metal'))
+ model(name+'_body',tex,body)
+ model(name+'_lid',tex,lid)
  key=[elem([7,1,7],[9,10,9],'metal'),elem([4,10,6],[12,12,10],'metal'),elem([4,12,6],[6,15,10],'metal'),elem([10,12,6],[12,15,10],'metal'),elem([4,15,6],[12,16,10],'metal'),elem([9,2,7],[12,4,9],'metal'),elem([9,5,7],[11,7,9],'metal'),elem([7,12,7],[9,14,9],'gem')]
  model('key_'+name,tex,key)
  model('tag_'+name,tex,[elem([1,5,7],[15,11,9],'metal'),elem([2,6,6.8],[14,10,7],'gem')])
