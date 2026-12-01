@@ -1,0 +1,24 @@
+name: Build and release resource pack
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build_pack.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ResourcePack
+          path: dist/
+      - name: Publish initial version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v0.1.0 >/dev/null 2>&1; then
+            gh release create v0.1.0 dist/* --target "$GITHUB_SHA" --title "Medieval pack v0.1.0" --notes "Four original medieval crate models and textures. Minecraft 26.2."
+          fi
