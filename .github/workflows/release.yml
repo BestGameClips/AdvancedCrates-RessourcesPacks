@@ -10,7 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/build_pack.py
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+      - name: Validate Python syntax
+        run: python3 -m py_compile scripts/build_pack.py
+      - name: Build resource pack
+        run: python3 scripts/build_pack.py
+      - name: Verify ZIP integrity
+        run: python3 -m zipfile -t dist/ResourcePack.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ResourcePack
