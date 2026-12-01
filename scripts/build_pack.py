@@ -24,6 +24,9 @@ for name,base,metal,gem in [('common',(111,67,35),(130,125,112),(99,190,115)),('
  tex={}
  for kind,col in [('wood',base),('metal',metal),('gem',gem)]:
   path=f'{name}_{kind}';png(ns/'textures'/'item'/f'{path}.png',col,metal,kind);tex[kind]=f'advancedcrates:item/{path}'
+ lining=f'{name}_lining'
+ png(ns/'textures'/'item'/f'{lining}.png',tuple(max(15,int(v*.48)) for v in gem),metal,'wood')
+ tex['lining']=f'advancedcrates:item/{lining}'
  tex['particle']=tex['wood']
  parts=[elem([1,0,2],[15,9,14],'wood'),elem([1,9,2],[15,12,14],'wood'),elem([2,12,3],[14,14,13],'wood')]
  for x in [1,12]:
@@ -33,11 +36,20 @@ for name,base,metal,gem in [('common',(111,67,35),(130,125,112),(99,190,115)),('
  parts.extend([elem([6,5,0.5],[10,10,2],'metal'),elem([7,6,0],[9,8,1],'gem'),elem([6,12.5,6],[10,15,10],'gem')])
  model(name,tex,parts)
  # Separate body and lid. Lid coordinates are relative to the rear hinge at (8,9,14).
- body=[elem([1,0,2],[15,9,14],'wood')]
+ body=[elem([1,0,2],[15,2,14],'wood'),
+       elem([1,2,2],[2.5,9,14],'wood'),
+       elem([13.5,2,2],[15,9,14],'wood'),
+       elem([2.5,2,2],[13.5,9,3.5],'wood'),
+       elem([2.5,2,12.5],[13.5,9,14],'wood'),
+       elem([2.5,2,3.5],[13.5,2.25,12.5],'lining'),
+       elem([2.5,2.25,3.5],[2.75,8,12.5],'lining'),
+       elem([13.25,2.25,3.5],[13.5,8,12.5],'lining'),
+       elem([2.75,2.25,3.5],[13.25,8,3.75],'lining'),
+       elem([2.75,2.25,12.25],[13.25,8,12.5],'lining')]
  for x in [1,12]:
   body.extend([elem([x,0,1.5],[x+3,9,2.2],'metal'),elem([x,0,13.8],[x+3,9,14.5],'metal')])
  body.extend([elem([.7,0,1.7],[15.3,1,14.3],'metal'),elem([.7,8,1.7],[15.3,9,14.3],'metal'),elem([6,5,.5],[10,9,2],'metal')])
- lid=[elem([1,9,2],[15,12,14],'wood'),elem([2,12,3],[14,14,13],'wood'),elem([6,12.5,6],[10,15,10],'gem')]
+ lid=[elem([2.5,8.75,3.5],[13.5,9,12.5],'lining'),elem([1,9,2],[15,12,14],'wood'),elem([2,12,3],[14,14,13],'wood'),elem([6,12.5,6],[10,15,10],'gem')]
  for x in [1,12]:lid.append(elem([x,12,2],[x+3,14.4,14],'metal'))
  model(name+'_body',tex,body)
  model(name+'_lid',tex,lid)
