@@ -19,6 +19,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v0.1.0 >/dev/null 2>&1; then
-            gh release create v0.1.0 dist/* --target "$GITHUB_SHA" --title "Medieval pack v0.1.0" --notes "Four original medieval crate models and textures. Minecraft 26.2."
+          if ! gh release view v0.2.0 >/dev/null 2>&1; then
+            gh release create v0.2.0 dist/* --target "$GITHUB_SHA" --title "Medieval pack v0.2.0" --notes "Twelve medieval models: crates, keys and rarity badges. Minecraft 26.2."
           fi
